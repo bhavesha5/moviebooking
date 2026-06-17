@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where mvn *)",
+      "Bash(java -version)",
+      "PowerShell(java -version 2>&1)",
+      "PowerShell(mvn -version 2>&1)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Program Files\", \"C:\\\\Program Files \\(x86\\)\", \"$env:USERPROFILE\" -Recurse -Filter \"java.exe\" -ErrorAction SilentlyContinue 2>$null | Select-Object -First 5 -ExpandProperty FullName)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Program Files\", \"C:\\\\Program Files \\(x86\\)\", \"$env:USERPROFILE\" -Recurse -Filter \"mvn.cmd\" -ErrorAction SilentlyContinue 2>$null | Select-Object -First 5 -ExpandProperty FullName)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.11-bin\\\\5b4tmj6k2a61vf7j5jokg8hgb0\\\\apache-maven-3.9.11\\\\bin\\\\mvn.cmd\" compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Select-Object -Last 100)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin\\\\mvn.cmd\" compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Out-String)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin\\\\mvn.cmd\" compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Select-String -Pattern \"\\(ERROR|FAILURE|error:|\\\\[ERROR\\\\]\\)\" | Out-String)",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\repositories\\\\moviebooking\\\\src\\\\test\\\\java\\\\com\\\\moviebooking\\\\integration\")",
+      "PowerShell(\"done\")",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin\\\\mvn.cmd\" test-compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Select-String -Pattern \"\\(ERROR|error:|BUILD\\)\" | Out-String)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin\\\\mvn.cmd\" test-compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Select-String -Pattern \"\\(ERROR|error:|BUILD|\\\\[ERROR\\\\]\\)\" | Out-String)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; & \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin\\\\mvn.cmd\" compile -f \"c:\\\\repositories\\\\moviebooking\\\\pom.xml\" 2>&1 | Select-String -Pattern \"\\(ERROR|BUILD\\)\" | Out-String)",
+      "Bash(mvn test *)",
+      "PowerShell($mvn = \\(Get-ChildItem \"C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\" -Recurse -Filter \"mvn.cmd\" | Select-Object -First 1\\).FullName; $mvn)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; $env:PATH = \"$env:JAVA_HOME\\\\bin;C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin;\" + $env:PATH; mvn test 2>&1 | Select-Object -Last 100)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; $env:PATH = \"$env:JAVA_HOME\\\\bin;C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin;\" + $env:PATH; mvn test -Dtest=\"BookingServiceTest,SeatLockServiceTest,ShowServiceTest,DiscountServiceTest,RefundServiceTest\" 2>&1 | Select-Object -Last 30)",
+      "PowerShell($env:JAVA_HOME = \"C:\\\\Users\\\\bhave\\\\.jdks\\\\ms-17.0.16\"; $env:PATH = \"$env:JAVA_HOME\\\\bin;C:\\\\Users\\\\bhave\\\\.m2\\\\wrapper\\\\dists\\\\apache-maven-3.9.14-bin\\\\1cb7fhup6b5n3bed6kckbrnspv\\\\apache-maven-3.9.14\\\\bin;\" + $env:PATH; mvn test 2>&1 | Select-Object -Last 25)",
+      "PowerShell(git init)"
+    ]
+  }
+}

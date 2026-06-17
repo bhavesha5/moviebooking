@@ -1,0 +1,934 @@
+{
+  "info": {
+    "name": "Movie Booking API",
+    "description": "Complete Postman collection for Movie Ticket Booking System.\n\n**Setup:**\n1. Run \"Admin Login\" first — auto-saves admin token\n2. Run \"Customer Login\" — auto-saves customer token\n3. Follow the booking flow sequence\n\n**Seed Data (auto-loaded on startup):**\n- Admin: admin@moviebooking.com / admin123\n- Customer: john@example.com / customer123\n- Cities: Mumbai, Delhi, Bangalore\n- Pricing Tier: \"Standard Pricing\"\n- Refund Policy: \"Standard Refund Policy\"\n- Discount Code: WELCOME50",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/api/v1" },
+    { "key": "admin_token", "value": "" },
+    { "key": "customer_token", "value": "" },
+    { "key": "theater_id", "value": "" },
+    { "key": "screen_id", "value": "" },
+    { "key": "movie_id", "value": "" },
+    { "key": "show_id", "value": "" },
+    { "key": "booking_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register New User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"testuser@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"9876543210\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('customer_token', json.accessToken);",
+                  "    pm.test('Registration successful', function() {",
+                  "        pm.expect(json.accessToken).to.be.a('string');",
+                  "        pm.expect(json.tokenType).to.eql('Bearer');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@moviebooking.com\",\n  \"password\": \"admin123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('admin_token', json.accessToken);",
+                  "    pm.test('Admin login successful - token saved', function() {",
+                  "        pm.expect(json.accessToken).to.be.a('string');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customer Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"customer123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('customer_token', json.accessToken);",
+                  "    pm.test('Customer login successful - token saved', function() {",
+                  "        pm.expect(json.accessToken).to.be.a('string');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Admin - Cities",
+      "item": [
+        {
+          "name": "Create City",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/cities", "host": ["{{base_url}}"], "path": ["admin", "cities"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hyderabad\",\n  \"state\": \"Telangana\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Cities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/cities", "host": ["{{base_url}}"], "path": ["admin", "cities"] }
+          }
+        },
+        {
+          "name": "Get City By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/cities/1", "host": ["{{base_url}}"], "path": ["admin", "cities", "1"] }
+          }
+        },
+        {
+          "name": "Update City",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/cities/1", "host": ["{{base_url}}"], "path": ["admin", "cities", "1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mumbai\",\n  \"state\": \"Maharashtra\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete City",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/cities/4", "host": ["{{base_url}}"], "path": ["admin", "cities", "4"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin - Theaters",
+      "item": [
+        {
+          "name": "Create Theater",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/theaters", "host": ["{{base_url}}"], "path": ["admin", "theaters"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PVR Phoenix\",\n  \"address\": \"Lower Parel, Mumbai\",\n  \"cityId\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('theater_id', json.id);",
+                  "    pm.test('Theater created - ID saved', function() {",
+                  "        pm.expect(json.id).to.be.a('number');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Theaters",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/theaters", "host": ["{{base_url}}"], "path": ["admin", "theaters"] }
+          }
+        },
+        {
+          "name": "Get Theaters By City",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/admin/theaters?cityId=1",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "theaters"],
+              "query": [{ "key": "cityId", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Get Theater By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/theaters/{{theater_id}}", "host": ["{{base_url}}"], "path": ["admin", "theaters", "{{theater_id}}"] }
+          }
+        },
+        {
+          "name": "Update Theater",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/theaters/{{theater_id}}", "host": ["{{base_url}}"], "path": ["admin", "theaters", "{{theater_id}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PVR Phoenix Mall\",\n  \"address\": \"Lower Parel, Mumbai\",\n  \"cityId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Theater",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/theaters/{{theater_id}}", "host": ["{{base_url}}"], "path": ["admin", "theaters", "{{theater_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin - Screens",
+      "item": [
+        {
+          "name": "Create Screen (with Seat Layout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/theaters/{{theater_id}}/screens", "host": ["{{base_url}}"], "path": ["admin", "theaters", "{{theater_id}}", "screens"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Screen 1\",\n  \"totalRows\": 10,\n  \"totalColumns\": 15,\n  \"seatLayout\": [\n    {\n      \"rowStart\": \"A\",\n      \"rowEnd\": \"D\",\n      \"seatType\": \"REGULAR\"\n    },\n    {\n      \"rowStart\": \"E\",\n      \"rowEnd\": \"H\",\n      \"seatType\": \"PREMIUM\"\n    },\n    {\n      \"rowStart\": \"I\",\n      \"rowEnd\": \"J\",\n      \"seatType\": \"VIP\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('screen_id', json.id);",
+                  "    pm.test('Screen created - ID saved', function() {",
+                  "        pm.expect(json.id).to.be.a('number');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Screens By Theater",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/theaters/{{theater_id}}/screens", "host": ["{{base_url}}"], "path": ["admin", "theaters", "{{theater_id}}", "screens"] }
+          }
+        },
+        {
+          "name": "Get Screen By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/screens/{{screen_id}}", "host": ["{{base_url}}"], "path": ["admin", "screens", "{{screen_id}}"] }
+          }
+        },
+        {
+          "name": "Delete Screen",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/screens/{{screen_id}}", "host": ["{{base_url}}"], "path": ["admin", "screens", "{{screen_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin - Movies",
+      "item": [
+        {
+          "name": "Create Movie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/movies", "host": ["{{base_url}}"], "path": ["admin", "movies"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Inception\",\n  \"description\": \"A thief who steals corporate secrets through dream-sharing technology\",\n  \"durationMinutes\": 148,\n  \"language\": \"English\",\n  \"genre\": \"Sci-Fi\",\n  \"rating\": \"PG-13\",\n  \"releaseDate\": \"2026-07-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('movie_id', json.id);",
+                  "    pm.test('Movie created - ID saved', function() {",
+                  "        pm.expect(json.id).to.be.a('number');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Movies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/movies", "host": ["{{base_url}}"], "path": ["admin", "movies"] }
+          }
+        },
+        {
+          "name": "Get Movie By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/movies/{{movie_id}}", "host": ["{{base_url}}"], "path": ["admin", "movies", "{{movie_id}}"] }
+          }
+        },
+        {
+          "name": "Search Movies By Title",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/admin/movies/search?title=Inception",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "movies", "search"],
+              "query": [{ "key": "title", "value": "Inception" }]
+            }
+          }
+        },
+        {
+          "name": "Update Movie",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/movies/{{movie_id}}", "host": ["{{base_url}}"], "path": ["admin", "movies", "{{movie_id}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Inception\",\n  \"description\": \"A mind-bending thriller by Christopher Nolan\",\n  \"durationMinutes\": 148,\n  \"language\": \"English\",\n  \"genre\": \"Sci-Fi/Thriller\",\n  \"rating\": \"PG-13\",\n  \"releaseDate\": \"2026-07-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Movie",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/movies/{{movie_id}}", "host": ["{{base_url}}"], "path": ["admin", "movies", "{{movie_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin - Shows",
+      "item": [
+        {
+          "name": "Create Show",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/shows", "host": ["{{base_url}}"], "path": ["admin", "shows"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movieId\": {{movie_id}},\n  \"screenId\": {{screen_id}},\n  \"startTime\": \"2026-07-20T14:00:00\",\n  \"pricingTierName\": \"Standard Pricing\",\n  \"refundPolicyName\": \"Standard Refund Policy\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('show_id', json.id);",
+                  "    pm.test('Show created - ID saved', function() {",
+                  "        pm.expect(json.id).to.be.a('number');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Shows (by screen and date)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/admin/shows?screenId={{screen_id}}&date=2026-07-20",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "shows"],
+              "query": [
+                { "key": "screenId", "value": "{{screen_id}}" },
+                { "key": "date", "value": "2026-07-20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Show By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/shows/{{show_id}}", "host": ["{{base_url}}"], "path": ["admin", "shows", "{{show_id}}"] }
+          }
+        },
+        {
+          "name": "Delete Show",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/shows/{{show_id}}", "host": ["{{base_url}}"], "path": ["admin", "shows", "{{show_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Admin - Pricing Tiers",
+      "item": [
+        {
+          "name": "Create Pricing Tier",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/pricing-tiers", "host": ["{{base_url}}"], "path": ["admin", "pricing-tiers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Premium Pricing\",\n  \"pricingRules\": [\n    { \"seatType\": \"REGULAR\", \"dayType\": \"WEEKDAY\", \"price\": 300.00 },\n    { \"seatType\": \"REGULAR\", \"dayType\": \"WEEKEND\", \"price\": 400.00 },\n    { \"seatType\": \"REGULAR\", \"dayType\": \"HOLIDAY\", \"price\": 450.00 },\n    { \"seatType\": \"PREMIUM\", \"dayType\": \"WEEKDAY\", \"price\": 500.00 },\n    { \"seatType\": \"PREMIUM\", \"dayType\": \"WEEKEND\", \"price\": 650.00 },\n    { \"seatType\": \"PREMIUM\", \"dayType\": \"HOLIDAY\", \"price\": 700.00 },\n    { \"seatType\": \"VIP\", \"dayType\": \"WEEKDAY\", \"price\": 800.00 },\n    { \"seatType\": \"VIP\", \"dayType\": \"WEEKEND\", \"price\": 1000.00 },\n    { \"seatType\": \"VIP\", \"dayType\": \"HOLIDAY\", \"price\": 1200.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Pricing Tier Names",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/pricing-tiers", "host": ["{{base_url}}"], "path": ["admin", "pricing-tiers"] }
+          }
+        },
+        {
+          "name": "Get Pricing Tier By Name",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/pricing-tiers/Standard Pricing", "host": ["{{base_url}}"], "path": ["admin", "pricing-tiers", "Standard Pricing"] }
+          }
+        },
+        {
+          "name": "Update Pricing Tier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/pricing-tiers/Premium Pricing", "host": ["{{base_url}}"], "path": ["admin", "pricing-tiers", "Premium Pricing"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Premium Pricing\",\n  \"pricingRules\": [\n    { \"seatType\": \"REGULAR\", \"dayType\": \"WEEKDAY\", \"price\": 350.00 },\n    { \"seatType\": \"PREMIUM\", \"dayType\": \"WEEKDAY\", \"price\": 550.00 },\n    { \"seatType\": \"VIP\", \"dayType\": \"WEEKDAY\", \"price\": 850.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Pricing Tier",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/pricing-tiers/Premium Pricing", "host": ["{{base_url}}"], "path": ["admin", "pricing-tiers", "Premium Pricing"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin - Discount Codes",
+      "item": [
+        {
+          "name": "Create Discount Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/discount-codes", "host": ["{{base_url}}"], "path": ["admin", "discount-codes"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUMMER20\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 20.00,\n  \"maxUses\": 50,\n  \"validFrom\": \"2026-06-01T00:00:00\",\n  \"validUntil\": \"2026-12-31T23:59:59\",\n  \"minBookingAmount\": 500.00,\n  \"maxDiscountAmount\": 300.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Flat Discount Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/discount-codes", "host": ["{{base_url}}"], "path": ["admin", "discount-codes"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FLAT100\",\n  \"discountType\": \"FLAT\",\n  \"discountValue\": 100.00,\n  \"maxUses\": 100,\n  \"validFrom\": \"2026-06-01T00:00:00\",\n  \"validUntil\": \"2026-12-31T23:59:59\",\n  \"minBookingAmount\": 200.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Discount Codes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/discount-codes", "host": ["{{base_url}}"], "path": ["admin", "discount-codes"] }
+          }
+        },
+        {
+          "name": "Get Discount Code By Code",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/discount-codes/WELCOME50", "host": ["{{base_url}}"], "path": ["admin", "discount-codes", "WELCOME50"] }
+          }
+        },
+        {
+          "name": "Update Discount Code",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/discount-codes/SUMMER20", "host": ["{{base_url}}"], "path": ["admin", "discount-codes", "SUMMER20"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUMMER20\",\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 25.00,\n  \"maxUses\": 100,\n  \"validFrom\": \"2026-06-01T00:00:00\",\n  \"validUntil\": \"2026-12-31T23:59:59\",\n  \"minBookingAmount\": 400.00,\n  \"maxDiscountAmount\": 500.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate Discount Code",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/discount-codes/SUMMER20", "host": ["{{base_url}}"], "path": ["admin", "discount-codes", "SUMMER20"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Admin - Refund Policies",
+      "item": [
+        {
+          "name": "Create Refund Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/refund-policies", "host": ["{{base_url}}"], "path": ["admin", "refund-policies"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Strict Refund Policy\",\n  \"isDefault\": false,\n  \"refundRules\": [\n    {\n      \"hoursBeforeShowMin\": 48,\n      \"hoursBeforeShowMax\": 999999,\n      \"refundPercentage\": 50.00\n    },\n    {\n      \"hoursBeforeShowMin\": 24,\n      \"hoursBeforeShowMax\": 48,\n      \"refundPercentage\": 25.00\n    },\n    {\n      \"hoursBeforeShowMin\": 0,\n      \"hoursBeforeShowMax\": 24,\n      \"refundPercentage\": 0.00\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Refund Policy Names",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/refund-policies", "host": ["{{base_url}}"], "path": ["admin", "refund-policies"] }
+          }
+        },
+        {
+          "name": "Get Refund Policy By Name",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/refund-policies/Standard Refund Policy", "host": ["{{base_url}}"], "path": ["admin", "refund-policies", "Standard Refund Policy"] }
+          }
+        },
+        {
+          "name": "Update Refund Policy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/admin/refund-policies/Strict Refund Policy", "host": ["{{base_url}}"], "path": ["admin", "refund-policies", "Strict Refund Policy"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Strict Refund Policy\",\n  \"isDefault\": false,\n  \"refundRules\": [\n    {\n      \"hoursBeforeShowMin\": 72,\n      \"hoursBeforeShowMax\": 999999,\n      \"refundPercentage\": 75.00\n    },\n    {\n      \"hoursBeforeShowMin\": 0,\n      \"hoursBeforeShowMax\": 72,\n      \"refundPercentage\": 0.00\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Refund Policy",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/refund-policies/Strict Refund Policy", "host": ["{{base_url}}"], "path": ["admin", "refund-policies", "Strict Refund Policy"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Customer - Browse",
+      "item": [
+        {
+          "name": "Browse Cities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/cities", "host": ["{{base_url}}"], "path": ["cities"] }
+          }
+        },
+        {
+          "name": "Get Movies In City",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/cities/1/movies", "host": ["{{base_url}}"], "path": ["cities", "1", "movies"] }
+          }
+        },
+        {
+          "name": "Get Shows For Movie In City",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/cities/1/movies/{{movie_id}}/shows?date=2026-07-20",
+              "host": ["{{base_url}}"],
+              "path": ["cities", "1", "movies", "{{movie_id}}", "shows"],
+              "query": [{ "key": "date", "value": "2026-07-20" }]
+            }
+          }
+        },
+        {
+          "name": "Search Movies By Title",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/movies/search?title=Inception",
+              "host": ["{{base_url}}"],
+              "path": ["movies", "search"],
+              "query": [{ "key": "title", "value": "Inception" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Customer - Booking Flow",
+      "description": "Run these in order: Seat Map -> Hold Seats -> Confirm Booking -> View Booking -> Cancel Booking",
+      "item": [
+        {
+          "name": "Step 1: View Seat Map",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/shows/{{show_id}}/seats", "host": ["{{base_url}}"], "path": ["shows", "{{show_id}}", "seats"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.test('Seat map loaded', function() {",
+                  "        pm.expect(json.seats).to.be.an('array');",
+                  "        pm.expect(json.seats.length).to.be.greaterThan(0);",
+                  "    });",
+                  "    // Log first 5 available seats for reference",
+                  "    var available = json.seats.filter(s => s.status === 'AVAILABLE').slice(0, 5);",
+                  "    console.log('Available seat IDs:', available.map(s => s.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2: Hold Seats (Phase 1 - Redis Lock)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/shows/{{show_id}}/seats/hold", "host": ["{{base_url}}"], "path": ["shows", "{{show_id}}", "seats", "hold"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatIds\": [1, 2, 3]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.test('Seats held successfully', function() {",
+                  "        pm.expect(json.heldSeats).to.be.an('array');",
+                  "        pm.expect(json.holdExpiresInSeconds).to.eql(600);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3: Confirm Booking (Phase 2 - DB Lock + Payment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showId\": {{show_id}},\n  \"seatIds\": [1, 2, 3],\n  \"discountCode\": \"WELCOME50\",\n  \"paymentMethod\": \"CREDIT_CARD\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('booking_id', json.id);",
+                  "    pm.test('Booking confirmed - ID saved', function() {",
+                  "        pm.expect(json.id).to.be.a('number');",
+                  "        pm.expect(json.status).to.eql('CONFIRMED');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3b: Confirm Booking (without discount)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showId\": {{show_id}},\n  \"seatIds\": [4, 5],\n  \"paymentMethod\": \"UPI\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var json = pm.response.json();",
+                  "    pm.collectionVariables.set('booking_id', json.id);",
+                  "    pm.test('Booking without discount confirmed', function() {",
+                  "        pm.expect(json.status).to.eql('CONFIRMED');",
+                  "        pm.expect(json.discountAmount).to.satisfy(function(n) { return n === 0 || n === 0.0 || n === '0.00'; });",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4: Get Booking Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings/{{booking_id}}", "host": ["{{base_url}}"], "path": ["bookings", "{{booking_id}}"] }
+          }
+        },
+        {
+          "name": "Step 5: Get Booking History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] }
+          }
+        },
+        {
+          "name": "Step 6: Cancel Booking (with Refund)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/bookings/{{booking_id}}/cancel", "host": ["{{base_url}}"], "path": ["bookings", "{{booking_id}}", "cancel"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var json = pm.response.json();",
+                  "    pm.test('Booking cancelled with refund', function() {",
+                  "        pm.expect(json.status).to.eql('CANCELLED');",
+                  "        pm.expect(json.refundPercentage).to.be.a('number');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12. Error Cases",
+      "item": [
+        {
+          "name": "401 - No Token",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/cities", "host": ["{{base_url}}"], "path": ["cities"] }
+          }
+        },
+        {
+          "name": "403 - Customer Accessing Admin",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/cities", "host": ["{{base_url}}"], "path": ["admin", "cities"] }
+          }
+        },
+        {
+          "name": "404 - City Not Found",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/admin/cities/9999", "host": ["{{base_url}}"], "path": ["admin", "cities", "9999"] }
+          }
+        },
+        {
+          "name": "400 - Invalid Registration (missing fields)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"password\": \"12\",\n  \"phone\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Hold Expired Seats",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/bookings", "host": ["{{base_url}}"], "path": ["bookings"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showId\": {{show_id}},\n  \"seatIds\": [999],\n  \"paymentMethod\": \"CREDIT_CARD\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
