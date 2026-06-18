@@ -1,11 +1,11 @@
 -- Seed admin user (password: admin123)
 INSERT INTO users (name, email, password, phone, role, created_at)
-VALUES ('Admin User', 'admin@moviebooking.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+1000000000', 'ADMIN', NOW())
+VALUES ('Admin User', 'admin@moviebooking.com', '$2a$10$cGNNCu5SABfxm7D/73v7CuGAKhRKzkicdUVSfOMA5CLetFjviWpZO', '+1000000000', 'ADMIN', NOW())
 ON CONFLICT (email) DO NOTHING;
 
 -- Seed sample customer (password: customer123)
 INSERT INTO users (name, email, password, phone, role, created_at)
-VALUES ('John Doe', 'john@example.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', '+1234567890', 'CUSTOMER', NOW())
+VALUES ('John Doe', 'john@example.com', '$2a$10$lsgrTMUowCSpmyAtfXBL3uBK04Ee6NSwGO5yvoq0kF9tL0wg06EN6', '+1234567890', 'CUSTOMER', NOW())
 ON CONFLICT (email) DO NOTHING;
 
 -- Seed cities
